@@ -1,0 +1,36 @@
+# Java build outputs
+out/
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Other IDEs and editors
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS and temporary files
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+
+
+data/*.csv
+!data/sample.csv
