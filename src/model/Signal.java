@@ -27,11 +27,7 @@ public final class Signal {
             throw new IllegalArgumentException("nu putem vinde(cumpara) 0 actiuni");
         }
         this.allocation = allocation;
-        if (reason == null) {
-            this.reason = "";
-        } else {
-            this.reason = reason;
-        }
+        this.reason = Objects.requireNonNullElse(reason, "");
         this.action = action;
     }
 
