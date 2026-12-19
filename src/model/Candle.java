@@ -8,13 +8,13 @@ public final class Candle {
     private final double high;
     private final double low;
     private final double close;
-    private final double volume;
+    private final long volume;
 
-    public Candle(LocalDateTime timeStamp, double open, double high, double low, double close, double volume) {
+    public Candle(LocalDateTime timeStamp, double open, double high, double low, double close, long volume) {
         if (timeStamp == null) {
             throw new IllegalArgumentException("Timestamp-ul nu poate fi null.");
         }
-        if (!Double.isFinite(open) || !Double.isFinite(high) || !Double.isFinite(low) || !Double.isFinite(close) || !Double.isFinite(volume)) {
+        if (!Double.isFinite(open) || !Double.isFinite(high) || !Double.isFinite(low) || !Double.isFinite(close)) {
             throw new IllegalArgumentException("Valorile numerice trebuie sa fie finite.");
         }
         if (open <= 0 || high <= 0 || low <= 0 || close <= 0 || volume < 0) {
@@ -51,7 +51,7 @@ public final class Candle {
         return this.low;
     }
 
-    public double getVolume() {
+    public long getVolume() {
         return this.volume;
     }
 
@@ -59,7 +59,7 @@ public final class Candle {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         Candle candle = (Candle) o;
-        return Double.compare(open, candle.open) == 0 && Double.compare(high, candle.high) == 0 && Double.compare(low, candle.low) == 0 && Double.compare(close, candle.close) == 0 && Double.compare(volume, candle.volume) == 0 && Objects.equals(timeStamp, candle.timeStamp);
+        return Double.compare(open, candle.open) == 0 && Double.compare(high, candle.high) == 0 && Double.compare(low, candle.low) == 0 && Double.compare(close, candle.close) == 0 && volume == candle.volume && Objects.equals(timeStamp, candle.timeStamp);
     }
 
     @Override
