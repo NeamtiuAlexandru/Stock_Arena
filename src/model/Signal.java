@@ -26,7 +26,7 @@ public final class Signal {
         if ((action == Action.BUY || action == Action.SELL) && allocation == 0.0) {
             throw new IllegalArgumentException("nu putem vinde(cumpara) 0 actiuni");
         }
-        this.allocation = allocation;
+        this.allocation = allocation + 0.0;
         this.reason = Objects.requireNonNullElse(reason, "");
         this.action = action;
     }

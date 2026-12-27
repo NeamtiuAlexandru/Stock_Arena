@@ -24,8 +24,16 @@ public class CsvMarketFeed implements MarketFeed {
     private int ignoredLines;
 
     public CsvMarketFeed(Path path) throws IOException {
+        if (path == null) {
+            throw new IllegalArgumentException(
+                    "Calea catre fisierul CSV nu poate fi null."
+            );
+        }
+
         this.candles = new ArrayList<>();
-        this.sourceName = path.getFileName().toString();
+        this.sourceName = path.getFileName() != null
+                ? path.getFileName().toString()
+                : path.toString();
         this.index = 0;
         this.ignoredLines = 0;
 
@@ -61,6 +69,10 @@ public class CsvMarketFeed implements MarketFeed {
             String line;
 
             while ((line = reader.readLine()) != null) {
+                if (line.isBlank()) {
+                    continue;
+                }
+
                 try {
                     Candle candle = parseLine(line);
 

@@ -16,12 +16,12 @@ All constraints below match `model.Candle` (`src/model/Candle.java`):
 
 | Column | Format / Type | Constraints |
 | :--- | :--- | :--- |
-| `Timestamp` | ISO-8601 `YYYY-MM-DDTHH:MM:SS` (compatible with `LocalDateTime.parse`) | Non-null, strictly ascending chronological order |
+| `Timestamp` | ISO-8601 `YYYY-MM-DDTHH:MM:SS` (compatible with `LocalDateTime.parse`) | Non-null; `CsvMarketFeed` deduplicates timestamps and sorts rows chronologically |
 | `Open` | Finite floating-point number | `> 0` |
 | `High` | Finite floating-point number | `> 0`, `High >= Low`, `High >= max(Open, Close)` |
 | `Low` | Finite floating-point number | `> 0`, `Low <= min(Open, Close)` |
 | `Close` | Finite floating-point number | `> 0` |
-| `Volume` | Finite floating-point number | `>= 0` |
+| `Volume` | Non-negative integer (`long`) | `>= 0` |
 
 ## Sample Dataset
 
