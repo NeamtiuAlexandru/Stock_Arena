@@ -2,9 +2,8 @@ package model;
 
 import java.util.ArrayDeque;
 
-public final class DonchianBreakoutStrategy implements TradingStrategy {
+public final class DonchianBreakoutStrategy extends AbstractTradingStrategy {
 
-    private static final String NAME = "Donchian Breakout";
     private static final int DEFAULT_ENTRY_PERIOD = 20;
     private static final int DEFAULT_EXIT_PERIOD = 10;
 
@@ -18,62 +17,46 @@ public final class DonchianBreakoutStrategy implements TradingStrategy {
     }
 
     public DonchianBreakoutStrategy(int entryPeriod, int exitPeriod) {
+        super("Donchian Breakout (" + entryPeriod + "/" + exitPeriod + ")");
+
         if (entryPeriod < 1 || exitPeriod < 1) {
             throw new IllegalArgumentException(
                     "Perioadele Donchian trebuie sa fie >= 1."
             );
         }
+
         this.entryPeriod = entryPeriod;
         this.exitPeriod = exitPeriod;
         this.recentHighs = new ArrayDeque<>(entryPeriod);
         this.recentLows = new ArrayDeque<>(exitPeriod);
+
+        reset();
     }
 
     @Override
-    public String getName() {
-        return NAME;
-    }
-
-    @Override
-    public Signal onCandle(Candle current, PortfolioView portfolio) {
-        if (current == null || portfolio == null) {
-            throw new IllegalArgumentException("Lumanarea si portofoliul nu pot fi null.");
-        }
-
+    protected Signal evaluateCandle(Candle current, PortfolioView portfolio) {
         double close = current.getClose();
         Signal signal = Signal.hold();
 
+        // Evaluam semnalul inainte sa adaugam lumanarea curenta,
+        // astfel incat high/low curent sa nu blocheze detectia breakout-ului.
         if (!portfolio.hasPosition() && recentHighs.size() == entryPeriod) {
-            double highestHigh = Double.NEGATIVE_INFINITY;
-            for (double high : recentHighs) {
-                if (high > highestHigh) {
-                    highestHigh = high;
-                }
-            }
+            double highestHigh = findMax(recentHighs);
+
             if (close > highestHigh) {
                 signal = Signal.buy(1.0, "Breakout peste canalul Donchian");
             }
         } else if (portfolio.hasPosition() && recentLows.size() == exitPeriod) {
-            double lowestLow = Double.POSITIVE_INFINITY;
-            for (double low : recentLows) {
-                if (low < lowestLow) {
-                    lowestLow = low;
-                }
-            }
+            double lowestLow = findMin(recentLows);
+
             if (close < lowestLow) {
                 signal = Signal.sell(1.0, "Breakdown sub canalul Donchian");
             }
         }
 
-        if (recentHighs.size() == entryPeriod) {
-            recentHighs.removeFirst();
-        }
-        recentHighs.addLast(current.getHigh());
-
-        if (recentLows.size() == exitPeriod) {
-            recentLows.removeFirst();
-        }
-        recentLows.addLast(current.getLow());
+        // Actualizam ferestrele cu maximele si minimele lumanarii curente.
+        pushToWindow(recentHighs, current.getHigh(), entryPeriod);
+        pushToWindow(recentLows, current.getLow(), exitPeriod);
 
         return signal;
     }

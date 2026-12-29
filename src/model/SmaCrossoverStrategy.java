@@ -2,78 +2,86 @@ package model;
 
 import java.util.ArrayDeque;
 
-public final class SmaCrossoverStrategy implements TradingStrategy {
+public final class SmaCrossoverStrategy extends AbstractTradingStrategy {
 
-    private static final String NAME = "Trend Following (SMA)";
-    private static final int DEFAULT_SHORT_PERIOD = 5;
-    private static final int DEFAULT_LONG_PERIOD = 20;
+    private static final int DEFAULT_SHORT_PERIOD = 20;
+    private static final int DEFAULT_LONG_PERIOD = 50;
 
     private final int shortPeriod;
     private final int longPeriod;
     private final ArrayDeque<Double> closeHistory;
+
+    private double previousShortSma;
+    private double previousLongSma;
+    private boolean initialized;
 
     public SmaCrossoverStrategy() {
         this(DEFAULT_SHORT_PERIOD, DEFAULT_LONG_PERIOD);
     }
 
     public SmaCrossoverStrategy(int shortPeriod, int longPeriod) {
+        super("Trend Following (SMA " + shortPeriod + "/" + longPeriod + ")");
+
         if (shortPeriod < 1 || longPeriod <= shortPeriod) {
             throw new IllegalArgumentException(
-                    "Perioade SMA invalide: trebuie shortPeriod >= 1 si longPeriod > shortPeriod."
+                    "Perioade SMA invalide: shortPeriod >= 1 si longPeriod > shortPeriod."
             );
         }
+
         this.shortPeriod = shortPeriod;
         this.longPeriod = longPeriod;
         this.closeHistory = new ArrayDeque<>(longPeriod);
+
+        reset();
     }
 
     @Override
-    public String getName() {
-        return NAME;
-    }
+    protected Signal evaluateCandle(Candle current, PortfolioView portfolio) {
+        pushToWindow(closeHistory, current.getClose(), longPeriod);
 
-    @Override
-    public Signal onCandle(Candle current, PortfolioView portfolio) {
-        if (current == null || portfolio == null) {
-            throw new IllegalArgumentException("Lumanarea si portofoliul nu pot fi null.");
-        }
-
-        if (closeHistory.size() == longPeriod) {
-            closeHistory.removeFirst();
-        }
-        closeHistory.addLast(current.getClose());
-
+        // Asteptam suficiente lumanari pentru calcularea mediilor.
         if (closeHistory.size() < longPeriod) {
             return Signal.hold();
         }
 
-        double longSum = 0.0;
-        double shortSum = 0.0;
-        int skipCount = longPeriod - shortPeriod;
-        int index = 0;
+        double shortSma = calculateRecentMean(closeHistory, shortPeriod);
+        double longSma = calculateMean(closeHistory);
 
-        for (double close : closeHistory) {
-            longSum += close;
-            if (index >= skipCount) {
-                shortSum += close;
-            }
-            index++;
+        // Initializam prima pereche de medii mobile valide.
+        if (!initialized) {
+            previousShortSma = shortSma;
+            previousLongSma = longSma;
+            initialized = true;
+
+            return Signal.hold();
         }
 
-        double shortSma = shortSum / shortPeriod;
-        double longSma = longSum / longPeriod;
+        Signal signal = Signal.hold();
 
-        if (shortSma > longSma && !portfolio.hasPosition()) {
-            return Signal.buy(1.0, "SMA scurt peste SMA lung");
+        // Intersectare ascendenta - BUY
+        if (previousShortSma <= previousLongSma && shortSma > longSma && !portfolio.hasPosition()) {
+
+            signal = Signal.buy(1.0, "Short SMA crossed above Long SMA");
         }
-        if (shortSma < longSma && portfolio.hasPosition()) {
-            return Signal.sell(1.0, "SMA scurt sub SMA lung");
+
+        // Intersectare descendenta - SELL
+        else if (previousShortSma >= previousLongSma && shortSma < longSma && portfolio.hasPosition()) {
+
+            signal = Signal.sell(1.0, "Short SMA crossed below Long SMA");
         }
-        return Signal.hold();
+
+        // Memoram mediile pentru urmatoarea lumanare.
+        previousShortSma = shortSma;
+        previousLongSma = longSma;
+
+        return signal;
     }
 
     @Override
     public void reset() {
         closeHistory.clear();
+        previousShortSma = 0.0;
+        previousLongSma = 0.0;
+        initialized = false;
     }
 }

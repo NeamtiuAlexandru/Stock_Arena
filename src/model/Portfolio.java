@@ -227,9 +227,7 @@ public final class Portfolio {
     public void markToMarket(double closePrice) {
         double equity = calculateEquity(closePrice);
 
-        double previousEquity = equityCurve.isEmpty()
-                ? initialCapital
-                : equityCurve.get(equityCurve.size() - 1);
+        double previousEquity = equityCurve.isEmpty() ? initialCapital : equityCurve.get(equityCurve.size() - 1);
 
         if (previousEquity > 0.0) {
             double currentReturn =
@@ -319,7 +317,7 @@ public final class Portfolio {
                              0.0, 0.0, 0, List.of(initialCapital));
         }
 
-        double equity = equityCurve.get(equityCurve.size() - 1);
+        double equity = equityCurve.getLast();
 
         return new StrategyStats(strategyName, equity, calculateReturnPercent(equity), maxDrawdownPercent,
                 calculateWinRate(), calculateSharpeRatio(), tradeCount, equityCurve
