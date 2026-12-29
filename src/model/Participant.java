@@ -85,6 +85,14 @@ public final class Participant {
         return lastSignal;
     }
 
+    // Actualizeaza semnalul aflat in asteptare pentru urmatoarea lumanare.
+    public void setLastSignal(Signal signal) {
+        if (signal == null) {
+            throw new IllegalArgumentException("Semnalul nu poate fi null.");
+        }
+        this.lastSignal = signal;
+    }
+
     @Override
     public String toString() {
         return "Participant{" +

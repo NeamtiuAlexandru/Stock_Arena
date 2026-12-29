@@ -63,10 +63,7 @@ public final class Portfolio {
         this.m2 = 0.0;
     }
 
-    public void applySignal(Signal signal,
-                            double executionPrice,
-                            double commissionRate,
-                            double slippageRate) {
+    public void applySignal(Signal signal, double executionPrice, double commissionRate, double slippageRate) {
 
         if (signal == null) {
             throw new IllegalArgumentException(
@@ -93,22 +90,11 @@ public final class Portfolio {
         }
 
         switch (signal.getAction()) {
-            case BUY -> buy(
-                    signal.getAllocation(),
-                    executionPrice,
-                    commissionRate,
-                    slippageRate
-            );
+            case BUY -> buy(signal.getAllocation(), executionPrice, commissionRate, slippageRate);
 
-            case SELL -> sell(
-                    signal.getAllocation(),
-                    executionPrice,
-                    commissionRate,
-                    slippageRate
-            );
+            case SELL -> sell(signal.getAllocation(), executionPrice, commissionRate, slippageRate);
 
-            case HOLD -> {
-                // Nu executam nicio tranzactie.
+            case HOLD ->{
             }
         }
     }
